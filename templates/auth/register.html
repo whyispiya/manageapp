@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}
+    Daftar
+{% endblock %}
+{% block auth_content %}
+<div class="auth-layout">
+    <!-- Left Side: Welcome Illustration -->
+    <div class="auth-art">
+        <div class="art-orb orb-one"></div>
+        <div class="art-orb orb-two"></div>
+        <div class="art-content">
+            <p class="eyebrow">
+                CREATE YOUR ACCOUNT
+            </p>
+            <h1>
+                Mulai kelola<br>
+                <em>lebih mudah.</em>
+            </h1>
+            <p class="art-copy">
+                Buat akun baru untuk mengakses ruang kerja App.
+            </p>
+            <div class="art-foot">
+                MANAGEMENT SYSTEM
+            </div>
+        </div>
+    </div>
+    <!-- Right Side: Registration Form -->
+    <div class="auth-panel">
+        <div class="auth-form-wrap">
+            <a class="brand auth-brand" href="{{ url_for('login') }}">
+                <span>
+                    <span class="brand-light">manageapp</span>
+                </span>
+            </a>
+            <p class="eyebrow dark-eyebrow">
+                NEW ACCOUNT
+            </p>
+            <h2>
+                Buat akun
+            </h2>
+            <p class="muted">
+                Lengkapi informasi berikut untuk mendaftar.
+            </p>
+            <form method="post" class="form-stack">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+                <label for="username">
+                    Username
+                </label>
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    minlength="3"
+                    maxlength="50"
+                    placeholder="Contoh: nama_pengguna"
+                    required
+                >
+                <label for="email">
+                    Email
+                </label>
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    placeholder="nama@email.com"
+                    required
+                >
+                <label for="password">
+                    Password
+                </label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    minlength="8"
+                    placeholder="Minimal 8 karakter"
+                    required
+                >
+                <label for="confirm_password">
+                    Konfirmasi password
+                </label>
+                <input
+                    type="password"
+                    name="confirm_password"
+                    id="confirm_password"
+                    minlength="8"
+                    placeholder="Ulangi password"
+                    required
+                >
+                <button class="btn btn-primary btn-full">
+                    Daftar sekarang <span>→</span>
+                </button>
+            </form>
+            <p class="auth-switch">
+                Sudah punya akun?
+                <a href="{{ url_for('login') }}">
+                    Login
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

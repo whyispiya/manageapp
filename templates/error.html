@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}
+Terjadi Kesalahan
+{% endblock %}
+{% block content %}
+<div class="panel">
+    <h2>Terjadi kesalahan</h2>
+    <p class="muted">Permintaan tidak dapat diproses. Silakan kembali ke dashboard.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Kembali</a>
+</div>{% endblock %}

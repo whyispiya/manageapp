@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}
+    Dashboard
+{% endblock %}
+{% block crumb %}
+    Dashboard
+{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow dark-eyebrow">
+            RINGKASAN
+        </p>
+        <h1>Dashboard</h1>
+        <p class="muted">
+            Ringkasan data yang tersimpan di aplikasi.
+        </p>
+    </div>
+    <div class="date-chip">
+        Status: aktif
+    </div>
+</div>
+<div class="welcome-banner">
+    <div>
+        <p class="eyebrow">
+            RUANG KERJA
+        </p>
+        <h2>
+            Halo, {{ logged_user.username }}!
+        </h2>
+        <p>
+            Berikut ringkasan pengguna dan data pribadi yang tersimpan.
+        </p>
+    </div>
+    <div class="banner-shape">
+        U
+    </div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Pengguna</span>
+            <span class="stat-icon purple">♙</span>
+        </div>
+        <strong>{{ stats.users }}</strong>
+        <small>Akun terdaftar</small>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Data Pribadi</span>
+            <span class="stat-icon mint">▤</span>
+        </div>
+        <strong>{{ stats.personal }}</strong>
+        <small>Catatan tersimpan</small>
+    </div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Status Sistem</span>
+            <span class="stat-icon blue">✓</span>
+        </div>
+        <strong class="status-text">
+            Aktif
+        </strong>
+        <small>Koneksi aplikasi tersedia</small>
+    </div>
+</div>
+<div class="section-heading">
+    <div>
+        <h3>Data terbaru</h3>
+        <p class="muted">
+            Enam data pribadi terbaru.
+        </p>
+    </div>
+    <a class="text-link" href="{{ url_for('profil_pribadi') }}">
+        Lihat semua →
+    </a>
+</div>
+<div class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Jenis kelamin</th>
+                    <th>No. telepon</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent %}
+                <tr>
+                    <td>
+                        <strong>{{ item.name }}</strong>
+                    </td>
+                    <td>
+                        {{ item.gender or '—' }}
+                    </td>
+                    <td>
+                        {{ item.phone or '—' }}
+                    </td>
+                    <td>
+                        <span class="pill">
+                            Tersimpan
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        Belum ada data pribadi. Tambahkan data pertama Anda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

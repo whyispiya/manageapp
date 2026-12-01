@@ -1,0 +1,315 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Profil Pribadi
+{% endblock %}
+
+{% block crumb %}
+Profil Pribadi
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow dark-eyebrow">
+            PERSONAL INFORMATION
+        </p>
+        <h1>Profil Pribadi</h1>
+        <p class="muted">
+            Simpan dan kelola informasi pribadi dengan rapi.
+        </p>
+    </div>
+    <span class="count-chip">
+        {{ records|length }} data
+    </span>
+</div>
+<div class="panel profile-panel">
+    <div class="profile-layout">
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="form-stack compact"
+            id="profileForm"
+        >
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+            <input
+                type="hidden"
+                name="record_id"
+                id="record_id"
+            >
+            <input
+                type="hidden"
+                name="existing_photo"
+                id="existing_photo"
+                value="{{ profile.photo if profile else '' }}"
+            >
+            <div class="profile-fields">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Informasi personal</h3>
+                        <p class="muted">
+                            Isi informasi pada formulir berikut.
+                        </p>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div>
+                        <label for="name">Nama lengkap</label>
+                        <input
+                            type="text"
+                            name="name"
+                            id="name"
+                            required
+                            placeholder="Nama lengkap"
+                            value="{{ profile.name if profile else '' }}"
+                        >
+                    </div>
+                    <div>
+                        <label for="gender">Jenis kelamin</label>
+                        <select name="gender" id="gender">
+                            <option value="">
+                                Pilih jenis kelamin
+                            </option>
+                            <option
+                                value="Laki-laki"
+                                {% if profile and profile.gender == 'Laki-laki' %}
+                                selected
+                                {% endif %}
+                            >
+                                Laki-laki
+                            </option>
+                            <option
+                                value="Perempuan"
+                                {% if profile and profile.gender == 'Perempuan' %}
+                                selected
+                                {% endif %}
+                            >
+                                Perempuan
+                            </option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="birth_date">Tanggal lahir</label>
+                        <input
+                            type="date"
+                            name="birth_date"
+                            id="birth_date"
+                            value="{{ profile.birth_date.strftime('%Y-%m-%d') if profile and profile.birth_date else '' }}"
+                        >
+                    </div>
+                    <div>
+                        <label for="phone">Nomor telepon</label>
+                        <input
+                            type="tel"
+                            name="phone"
+                            id="phone"
+                            value="{{ profile.phone if profile else '' }}"
+                            placeholder="08xxxxxxxxxx"
+                        >
+                    </div>
+                </div>
+                <label for="address">Alamat</label>
+                <textarea
+                    name="address"
+                    id="address"
+                    rows="3"
+                    placeholder="Alamat lengkap"
+                >{{ profile.address if profile else '' }}</textarea>
+                <div class="button-row">
+                    <button
+                        class="btn btn-primary"
+                        type="submit"
+                        name="action"
+                        value="add"
+                    >
+                        ＋ Tambah data
+                    </button>
+                    <button
+                        class="btn btn-soft"
+                        type="submit"
+                        name="action"
+                        value="update"
+                    >
+                        Simpan perubahan
+                    </button>
+                    <button
+                        class="btn btn-ghost"
+                        type="button"
+                        onclick="resetProfile()"
+                    >
+                        Reset
+                    </button>
+                </div>
+            </div>
+            <aside class="photo-column">
+                <div class="photo-card">
+                    <div class="photo-card-top">
+                        <span>PROFILE PHOTO</span>
+                    </div>
+                    <div class="photo-frame">
+                        <img
+                            id="photoPreview"
+                            src="{{ url_for('uploaded_file', filename=profile.photo) if profile and profile.photo else '' }}"
+                            alt="Preview foto"
+                            {% if not profile or not profile.photo %}
+                            hidden
+                            {% endif %}
+                        >
+                        <div
+                            class="photo-placeholder"
+                            id="photoPlaceholder"
+                            {% if profile and profile.photo %}
+                            hidden
+                            {% endif %}
+                        >
+                            <span>＋</span>
+                            <strong>Foto profil</strong>
+                            <small>Belum ada foto</small>
+                        </div>
+                    </div>
+                    <label
+                        class="btn btn-soft upload-btn"
+                        for="photo_file"
+                    >
+                        ↑ &nbsp; Upload foto
+                    </label>
+                    <input
+                        type="file"
+                        name="photo_file"
+                        id="photo_file"
+                        accept=".png,.jpg,.jpeg,.webp"
+                        hidden
+                    >
+                    <p class="photo-hint">
+                        JPG, PNG, WEBP · Maks. 5 MB
+                    </p>
+                </div>
+                <div class="photo-note">
+                    <span>
+                        Gunakan foto persegi agar tampilan profil lebih optimal.
+                    </span>
+                </div>
+            </aside>
+        </form>
+    </div>
+</div>
+<div class="section-heading">
+    <div>
+        <h3>Daftar data pribadi</h3>
+        <p class="muted">
+            Pilih data untuk mengedit atau menghapus.
+        </p>
+    </div>
+    <div class="button-row export-actions">
+        <a class="btn btn-soft" href="{{ url_for('export_personal', format='csv') }}">↓ CSV</a>
+        <a class="btn btn-soft" href="{{ url_for('export_personal', format='xlsx') }}">↓ Excel</a>
+        <a class="btn btn-soft" href="{{ url_for('export_personal', format='pdf') }}">↓ PDF</a>
+    </div>
+    <form
+        action="{{ url_for('import_csv') }}"
+        method="post"
+        enctype="multipart/form-data"
+        class="import-form"
+    >
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+        <label class="btn btn-soft" for="csv_file">
+            ⇧ Import CSV
+        </label>
+        <input
+            type="file"
+            id="csv_file"
+            name="csv_file"
+            accept=".csv"
+            hidden
+            onchange="this.form.submit()"
+        >
+    </form>
+</div>
+<div class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Gender</th>
+                    <th>Tanggal lahir</th>
+                    <th>No. HP</th>
+                    <th>Foto</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>
+                        <strong>{{ r.name }}</strong>
+                    </td>
+                    <td>
+                        {{ r.gender or '—' }}
+                    </td>
+                    <td>
+                        {{ r.birth_date or '—' }}
+                    </td>
+                    <td>
+                        {{ r.phone or '—' }}
+                    </td>
+                    <td>
+                        {% if r.photo %}
+                            <span class="pill">Ada foto</span>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="inline-actions">
+                            <button
+                                class="icon-btn"
+                                type="button"
+                                title="Edit"
+                                onclick='editProfile({{ r|tojson|forceescape }})'
+                            >
+                                ✎
+                            </button>
+                            <form
+                                method="post"
+                                action="{{ url_for('delete_personal', record_id=r.id) }}"
+                                onsubmit="return confirm('Hapus data ini?')"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+                                <button
+                                    class="icon-btn danger-text"
+                                    type="submit"
+                                    title="Hapus"
+                                >
+                                    ⌫
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        Belum ada data pribadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

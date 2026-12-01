@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}
+    Data User
+{% endblock %}
+{% block crumb %}
+    Data User
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow dark-eyebrow">
+            MANAGEMENT
+        </p>
+        <h1>Data User</h1>
+        <p class="muted">
+            Kelola akun yang dapat mengakses aplikasi.
+        </p>
+    </div>
+    <div class="button-row export-actions">
+        <span class="count-chip">{{ users|length }} akun</span>
+        <a class="btn btn-soft" href="{{ url_for('export_users', format='csv') }}">↓ CSV</a>
+        <a class="btn btn-soft" href="{{ url_for('export_users', format='xlsx') }}">↓ Excel</a>
+        <a class="btn btn-soft" href="{{ url_for('export_users', format='pdf') }}">↓ PDF</a>
+    </div>
+</div>
+<div class="content-grid user-grid">
+    <!-- Form Pengguna -->
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Form pengguna</h3>
+                <p class="muted">
+                    Tambah atau ubah informasi akun.
+                </p>
+            </div>
+        </div>
+        <form method="post" class="form-stack compact">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+            <input
+                type="hidden"
+                name="user_id"
+                id="user_id"
+            >
+            <label for="username">
+                Username
+            </label>
+            <input
+                type="text"
+                name="username"
+                id="username"
+                required
+                maxlength="50"
+                placeholder="Username"
+            >
+            <label for="email">
+                Email
+            </label>
+            <input
+                type="email"
+                name="email"
+                id="email"
+                placeholder="Email (opsional)"
+            >
+            <label for="password">
+                Password
+                <small class="muted">
+                    (minimal 8 karakter saat tambah)
+                </small>
+            </label>
+            <input
+                type="password"
+                name="password"
+                id="password"
+                placeholder="Kosongkan jika tidak diubah"
+            >
+            <div class="button-row">
+                <button
+                    class="btn btn-primary"
+                    name="action"
+                    value="add"
+                >
+                    ＋ Tambah
+                </button>
+                <button
+                    class="btn btn-soft"
+                    name="action"
+                    value="update"
+                >
+                    Simpan perubahan
+                </button>
+                <button
+                    class="btn btn-ghost"
+                    type="reset"
+                    onclick="clearUserForm()"
+                >
+                    Reset
+                </button>
+            </div>
+        </form>
+    </div>
+    <!-- Daftar Pengguna -->
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Daftar pengguna</h3>
+                <p class="muted">
+                    Pilih baris untuk mengedit akun.
+                </p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ u.username }}</strong>
+                        </td>
+                        <td>
+                            {{ u.email or '—' }}
+                        </td>
+                        <td>
+                            <div class="inline-actions">
+                                <button
+                                    class="icon-btn"
+                                    type="button"
+                                    title="Edit"
+                                    onclick='editUser({{ u|tojson|forceescape }})'
+                                >
+                                    ✎
+                                </button>
+                                <form
+                                    method="post"
+                                    onsubmit="return confirm('Hapus akun ini?')"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+                                    <input
+                                        type="hidden"
+                                        name="user_id"
+                                        value="{{ u.id }}"
+                                    >
+                                    <button
+                                        class="icon-btn danger-text"
+                                        type="submit"
+                                        name="action"
+                                        value="delete"
+                                        title="Hapus"
+                                    >
+                                        ⌫
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            Belum ada pengguna.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

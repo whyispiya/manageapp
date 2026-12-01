@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}
+    Login
+{% endblock %}
+{% block auth_content %}
+<div class="auth-layout">
+    <!-- Left Side: Welcome Illustration -->
+    <div class="auth-art">
+        <div class="art-orb orb-one"></div>
+        <div class="art-orb orb-two"></div>
+        <div class="art-content">
+            <p class="eyebrow">
+                WELCOME TO YOUR WORKSPACE
+            </p>
+            <h1>
+                Kelola data.<br>
+                <em>Lebih terarah.</em>
+            </h1>
+            <p class="art-copy">
+                Satu tempat untuk mengelola pengguna dan informasi pribadi dengan praktis.
+            </p>
+            <div class="art-foot">
+                MANAGEMENT SYSTEM
+            </div>
+        </div>
+    </div>
+    <!-- Right Side: Login Form -->
+    <div class="auth-panel">
+        <div class="auth-form-wrap">
+            <a class="brand auth-brand" href="{{ url_for('login') }}">
+                <span>
+                    manage<span class="brand-light">app</span>
+                </span>
+            </a>
+            <p class="eyebrow dark-eyebrow">
+                ACCOUNT ACCESS
+            </p>
+            <h2>
+                Selamat datang
+            </h2>
+            <p class="muted">
+                Masuk untuk melanjutkan ke dashboard Anda.
+            </p>
+            <form method="post" class="form-stack">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+                <label for="identity">
+                    Username atau email
+                </label>
+                <input
+                    type="text"
+                    name="identity"
+                    id="identity"
+                    placeholder="Masukkan username atau email"
+                    required
+                    autofocus
+                >
+                <label for="password">
+                    Password
+                </label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Masukkan password"
+                    required
+                >
+                <button class="btn btn-primary btn-full">
+                    Masuk ke Dashboard <span>→</span>
+                </button>
+            </form>
+            <p class="auth-switch">
+                Belum punya akun?
+                <a href="{{ url_for('register') }}">
+                    Buat akun
+                </a>
+            </p>
+            <small class="auth-note">
+                Akses aman · Data tersimpan di database Anda
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}
